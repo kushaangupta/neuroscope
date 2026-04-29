@@ -7,7 +7,7 @@ set (QT_MIN_VERSION "4.8.0")
 option(
   ENFORCE_QT4_BUILD
   "Enable if you want to enfore a build with Qt4"
-  ON
+  OFF
 )
 
 option(REGENERATE_DOC "Enable if you want to regenerate doc need kde4" OFF)
@@ -21,6 +21,7 @@ if(Qt5Core_FOUND)
   find_package(Qt5Gui REQUIRED)
   find_package(Qt5Widgets REQUIRED)
   find_package(Qt5Xml REQUIRED)
+  find_package(Qt5PrintSupport REQUIRED)
 
   find_package(Qt5WebKitWidgets 5.0.2 QUIET)
 
@@ -51,7 +52,10 @@ include(MacroEnsureVersion)
 
 include(CheckCXXCompilerFlag)
 
-find_package(LibKlustersShared 1.0.12 REQUIRED)
+find_package(LibKlustersShared 2.0.0 REQUIRED)
+if(NOT LIBKLUSTERSSHARED_INCLUDE_DIR)
+  set(LIBKLUSTERSSHARED_INCLUDE_DIR /home/kg574/.local/include/klustersshared)
+endif()
 add_definitions(${QT_DEFINITIONS} )
 set( QT_USE_XML TRUE)
 
@@ -59,7 +63,7 @@ set( QT_USE_XML TRUE)
 # tell cmake where to search for Qt/KDE headers:
 include_directories(${QT_INCLUDE_DIR} ${CMAKE_CURRENT_BINARY_DIR} ${QT_QTXML_INCLUDE_DIR} ${LIBKLUSTERSSHARED_INCLUDE_DIR})
 
-# This macro is for internal use only
+include_directories(${QT_INCLUDE_DIR} ${CMAKE_CURRENT_BINARY_DIR} ${QT_QTXML_INCLUDE_DIR} ${LIBKLUSTERSSHARED_INCLUDE_DIR} ${LIBKLUSTERSSHARED_INCLUDE_DIR}/gui ${LIBKLUSTERSSHARED_INCLUDE_DIR}/shared ${LIBKLUSTERSSHARED_INCLUDE_DIR}/libinqt5 ${LIBKLUSTERSSHARED_INCLUDE_DIR}/gui/page)
 # Return the directories present in gcc's include path.
 macro(_DETERMINE_GCC_SYSTEM_INCLUDE_DIRS _lang _result)
   set(${_result})
@@ -83,7 +87,7 @@ if (CMAKE_COMPILER_IS_GNUCXX)
     set ( CMAKE_SHARED_LINKER_FLAGS "-Wl,--fatal-warnings -Wl,--no-undefined  ${CMAKE_SHARED_LINKER_FLAGS}")
     set ( CMAKE_MODULE_LINKER_FLAGS "-Wl,--fatal-warnings -Wl,--no-undefined  ${CMAKE_MODULE_LINKER_FLAGS}")
   endif ()
-   
+
    _DETERMINE_GCC_SYSTEM_INCLUDE_DIRS(c++ _dirs)
    set(CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES
        ${CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES} ${_dirs})
@@ -194,7 +198,7 @@ if (MSVC)
    # Qt disables the native wchar_t type, do it too to avoid linking issues
    set( CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Zc:wchar_t-" )
 
-endif()   
+endif()
 add_definitions(-DQT_USE_FAST_CONCATENATION -DQT_USE_FAST_OPERATOR_PLUS)
 
 add_definitions(${KDE4_ENABLE_EXCEPTIONS})
@@ -212,9 +216,9 @@ INCLUDE(InstallRequiredSystemLibraries)
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Viewer for neurophysiological and behavioral data")
 set(CPACK_PACKAGE_DESCRIPTION_FILE ${CMAKE_CURRENT_SOURCE_DIR}/description)
 set(CPACK_PACKAGE_NAME "neuroscope" )
-set(CPACK_PACKAGE_VERSION_MAJOR "1")
-set(CPACK_PACKAGE_VERSION_MINOR "99")
-set(CPACK_PACKAGE_VERSION_PATCH "2")
+set(CPACK_PACKAGE_VERSION_MAJOR "2")
+set(CPACK_PACKAGE_VERSION_MINOR "0")
+set(CPACK_PACKAGE_VERSION_PATCH "0")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "neuroscope")
 set(CPACK_PACKAGE_VERSION "${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}")
 if(WIN32)
@@ -242,12 +246,12 @@ if(UNIX)
   else()
     set(CPACK_GENERATOR "TBZ2") # for testing mostly, we probably want STGZ or RPM/DEB
     set(CPACK_SYSTEM_NAME "${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
-    
+
     # Determine distribution and release
     execute_process(COMMAND lsb_release -si OUTPUT_VARIABLE DISTRIBUTION OUTPUT_STRIP_TRAILING_WHITESPACE)
     execute_process(COMMAND lsb_release -sc OUTPUT_VARIABLE RELEASE OUTPUT_STRIP_TRAILING_WHITESPACE)
     execute_process(COMMAND uname -i OUTPUT_VARIABLE ARCHITECTURE)
-    
+
     # Set package name and type (deb vs rpm)
     if(DISTRIBUTION STREQUAL "Ubuntu")
 
@@ -297,7 +301,7 @@ if(UNIX)
       endif()
       set(CPACK_PACKAGE_CONTACT "Michaël Zugaro")
       set(CPACK_RPM_PACKAGE_GROUP "Science")
-      set(CPACK_RPM_PACKAGE_LICENSE "GPL")		
+      set(CPACK_RPM_PACKAGE_LICENSE "GPL")
       set(CPACK_RPM_PACKAGE_SUGGESTS "nphys-data, klusters, ndmanager")
       set(CPACK_RPM_PACKAGE_REQUIRES "libklustersshared, libqt4, libqt4-x11, libQtWebKit4")
       set(CPACK_RPM_PACKAGE_URL "http://neuroscope.sourceforge.net")
@@ -317,19 +321,19 @@ if(UNIX)
       endif()
       set(CPACK_PACKAGE_CONTACT "Michaël Zugaro")
       set(CPACK_RPM_PACKAGE_GROUP "Science")
-      set(CPACK_RPM_PACKAGE_LICENSE "GPL")		
+      set(CPACK_RPM_PACKAGE_LICENSE "GPL")
       set(CPACK_RPM_PACKAGE_SUGGESTS "nphys-data, klusters, ndmanager")
-      set(CPACK_RPM_PACKAGE_REQUIRES "libklustersshared, qt, qt-mobility, qtwebkit, qt-x11")          
+      set(CPACK_RPM_PACKAGE_REQUIRES "libklustersshared, qt, qt-mobility, qtwebkit, qt-x11")
       set(CPACK_RPM_PACKAGE_URL "http://neuroscope.sourceforge.net")
       set(CPACK_GENERATOR "RPM")
       set(CPACK_PACKAGE_FILE_NAME ${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}.fc${RELEASE}.${CPACK_RPM_PACKAGE_ARCHITECTURE})
       set(CPACK_RPM_POST_INSTALL_SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/postinst")
       set(CPACK_RPM_POST_UNINSTALL_SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/postrm")
-        
+
     elseif(DISTRIBUTION MATCHES "openSUSE.*")
 
     # >>> TEMPLATE CODE FOR ADDITIONAL REDHAT-LIKE DISTRIBUTIONS <<<
-    
+
     #elseif(DISTRIBUTION MATCHES "openSUSE.*")
     #
     #  # Set openSUSE-specific information (see http://www.cmake.org/Wiki/CMake:CPackPackageGenerators)
@@ -340,7 +344,7 @@ if(UNIX)
     #  endif()
     #  set(CPACK_PACKAGE_CONTACT "Michaël Zugaro")
     #  set(CPACK_RPM_PACKAGE_GROUP "Science")
-    #  set(CPACK_RPM_PACKAGE_LICENSE "GPL")		
+    #  set(CPACK_RPM_PACKAGE_LICENSE "GPL")
     #  set(CPACK_RPM_PACKAGE_SUGGESTS "nphys-data, klusters, ndmanager")
     #  set(CPACK_RPM_PACKAGE_REQUIRES "libklustersshared, libqt4, libqt4-x11, libQtWebKit4")
     #  set(CPACK_RPM_PACKAGE_URL "http://neuroscope.sourceforge.net")

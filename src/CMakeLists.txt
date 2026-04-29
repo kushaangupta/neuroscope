@@ -53,8 +53,9 @@ qt4_wrap_ui(neuroscope_SRCS ${neuroscope_UI})
 add_executable(neuroscope WIN32 ${neuroscope_SRCS} )
 
 
+  include_directories(${LIBKLUSTERSSHARED_INCLUDE_DIR})
 if(Qt5Core_FOUND)
-  target_link_libraries( neuroscope ${LIBKLUSTERSSHARED_LIBRARY} Qt5::Widgets Qt5::Xml ${Qt5WebKitWidgets_LIBRARIES})
+  target_link_libraries( neuroscope ${LIBKLUSTERSSHARED_LIBRARY} Qt5::Widgets Qt5::Xml Qt5::PrintSupport ${Qt5WebKitWidgets_LIBRARIES})
 else(Qt5Core_FOUND)
   target_link_libraries( neuroscope ${LIBKLUSTERSSHARED_LIBRARY} ${QT_LIBRARIES} ${QT_QTXML_LIBRARY})
 endif()

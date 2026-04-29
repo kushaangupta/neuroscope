@@ -574,11 +574,8 @@ void NeuroscopeApp::initActions()
   connect(displayChannelPalette, SIGNAL(channelsChangeColor(QValueList<int>)),spikeChannelPalette, SLOT(updateColor(QValueList<int>)));
   connect(spikeChannelPalette, SIGNAL(channelsChangeColor(QValueList<int>)),displayChannelPalette, SLOT(updateColor(QValueList<int>)));
   */
-    connect(displayChannelPalette, SIGNAL(updateShownChannels(QList<int>)),this, SLOT(slotUpdateShownChannels(QList<int>)));
-    connect(spikeChannelPalette, SIGNAL(updateShownChannels(QList<int>)),this, SLOT(slotUpdateShownChannels(QList<int>)));
+    // QHelpViewer is not available in the Qt5 build.
 
-    connect(displayChannelPalette, SIGNAL(updateHideChannels(QList<int>)),this, SLOT(slotUpdateHiddenChannels(QList<int>)));
-    connect(spikeChannelPalette, SIGNAL(updateHideChannels(QList<int>)),this, SLOT(slotUpdateHiddenChannels(QList<int>)));
 
     connect(displayChannelPalette, SIGNAL(channelsDiscarded(QList<int>)),this, SLOT(slotChannelsDiscarded(QList<int>)));
     connect(spikeChannelPalette, SIGNAL(channelsDiscarded(QList<int>)),this, SLOT(slotChannelsDiscarded(QList<int>)));
@@ -3627,10 +3624,6 @@ void NeuroscopeApp::slotAbout()
 
 void NeuroscopeApp::slotHanbook()
 {
-    QHelpViewer *helpDialog = new QHelpViewer(this);
-    helpDialog->setHtml(NEUROSCOPE_DOC_PATH + QLatin1String("index.html"));
-    helpDialog->setAttribute( Qt::WA_DeleteOnClose );
-    helpDialog->show();
 }
 
 void NeuroscopeApp::slotSaveRecentFiles()
